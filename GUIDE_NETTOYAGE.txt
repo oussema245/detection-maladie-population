@@ -1,0 +1,226 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║                    🧹 SCRIPTS DE NETTOYAGE CRÉÉS                               ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+Deux scripts de nettoyage ont été créés pour organiser votre projet :
+
+═══════════════════════════════════════════════════════════════════════════════
+📁 CLEANUP.bat - NETTOYAGE PARTIEL (RECOMMANDÉ)
+═══════════════════════════════════════════════════════════════════════════════
+
+Ce script supprime uniquement les fichiers temporaires et les doublons :
+
+✅ SUPPRIME :
+  • .test
+  • create_dirs.bat, .go, .js, .py
+  • Fichiers Java sources à la racine (doublons)
+  • pom.xml à la racine (doublon)
+
+✅ CONSERVE :
+  • sir-simulator\ (votre projet complet)
+  • README.md
+  • GUIDE_RAPIDE.txt
+  • INSTRUCTIONS_INTELLIJ.txt
+  • VERIFICATION_COMPLETE.txt
+  • INSTALL.bat
+
+Résultat après CLEANUP.bat :
+
+miniprojetjava\
+├── sir-simulator\              ← VOTRE PROJET
+├── README.md                   ← Documentation
+├── GUIDE_RAPIDE.txt            ← Guide rapide
+├── INSTRUCTIONS_INTELLIJ.txt   ← Instructions IDE
+├── VERIFICATION_COMPLETE.txt   ← Vérification
+├── INSTALL.bat                 ← Installation
+├── CLEANUP.bat                 ← Ce script
+└── CLEANUP_COMPLETE.bat        ← Nettoyage complet
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📁 CLEANUP_COMPLETE.bat - NETTOYAGE COMPLET (MINIMALISTE)
+═══════════════════════════════════════════════════════════════════════════════
+
+Ce script supprime TOUT sauf le projet sir-simulator :
+
+✅ SUPPRIME :
+  • Tous les fichiers de documentation
+  • INSTALL.bat
+  • README.md
+  • Tous les guides
+  • Tous les fichiers temporaires
+  • Les scripts de nettoyage eux-mêmes
+
+✅ CONSERVE :
+  • sir-simulator\ (UNIQUEMENT)
+
+Résultat après CLEANUP_COMPLETE.bat :
+
+miniprojetjava\
+└── sir-simulator\              ← VOTRE PROJET UNIQUEMENT
+
+
+═══════════════════════════════════════════════════════════════════════════════
+🎯 QUELLE OPTION CHOISIR ?
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  OPTION 1 : CLEANUP.bat (RECOMMANDÉ pour étudiants)                        │
+│  ───────────────────────────────────────────────────────                   │
+│                                                                             │
+│  ✅ Garde les guides et documentation                                       │
+│  ✅ Utile si vous avez besoin de relire les instructions                   │
+│  ✅ Parfait pour partager avec d'autres étudiants                          │
+│                                                                             │
+│  Double-cliquez sur : CLEANUP.bat                                           │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  OPTION 2 : CLEANUP_COMPLETE.bat (Version finale propre)                   │
+│  ───────────────────────────────────────────────────────                   │
+│                                                                             │
+│  ✅ Garde UNIQUEMENT le projet Maven                                        │
+│  ✅ Structure ultra-propre et minimaliste                                   │
+│  ✅ Parfait pour rendre le projet ou l'archiver                            │
+│                                                                             │
+│  Double-cliquez sur : CLEANUP_COMPLETE.bat                                  │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 AVANT LE NETTOYAGE
+═══════════════════════════════════════════════════════════════════════════════
+
+miniprojetjava\
+├── .test                           ← Fichier temporaire
+├── create_dirs.bat                 ← Scripts temporaires
+├── create_dirs.go                  ← Scripts temporaires
+├── create_dirs.js                  ← Scripts temporaires
+├── create_dirs.py                  ← Scripts temporaires
+├── SIRModel.java                   ← Doublon (existe dans sir-simulator)
+├── ChartView.java                  ← Doublon
+├── AgentCanvas.java                ← Doublon
+├── ControlPanel.java               ← Doublon
+├── SimulationController.java       ← Doublon
+├── MainApp.java                    ← Doublon
+├── pom.xml                         ← Doublon
+├── README.md                       ← Documentation
+├── GUIDE_RAPIDE.txt                ← Guide
+├── INSTRUCTIONS_INTELLIJ.txt       ← Instructions
+├── VERIFICATION_COMPLETE.txt       ← Vérification
+├── INSTALL.bat                     ← Installation
+├── CLEANUP.bat                     ← Nettoyage partiel
+├── CLEANUP_COMPLETE.bat            ← Nettoyage complet
+└── sir-simulator\                  ← VOTRE PROJET PRINCIPAL
+    ├── pom.xml
+    ├── src\
+    │   └── main\
+    │       └── java\
+    │           └── com\
+    │               └── sirsim\
+    │                   ├── MainApp.java
+    │                   ├── SIRModel.java
+    │                   ├── SimulationController.java
+    │                   ├── ChartView.java
+    │                   ├── AgentCanvas.java
+    │                   └── ControlPanel.java
+    └── (+ fichiers d'aide)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 APRÈS CLEANUP.bat (Nettoyage partiel)
+═══════════════════════════════════════════════════════════════════════════════
+
+miniprojetjava\
+├── sir-simulator\                  ← VOTRE PROJET
+│   ├── pom.xml
+│   ├── src\...
+│   └── (fichiers d'aide)
+├── README.md                       ← Documentation conservée
+├── GUIDE_RAPIDE.txt                ← Guide conservé
+├── INSTRUCTIONS_INTELLIJ.txt       ← Instructions conservées
+├── VERIFICATION_COMPLETE.txt       ← Vérification conservée
+├── INSTALL.bat                     ← Installation conservée
+├── CLEANUP.bat                     ← Ce script
+└── CLEANUP_COMPLETE.bat            ← Nettoyage complet
+
+
+═══════════════════════════════════════════════════════════════════════════════
+📋 APRÈS CLEANUP_COMPLETE.bat (Nettoyage complet)
+═══════════════════════════════════════════════════════════════════════════════
+
+miniprojetjava\
+└── sir-simulator\                  ← UNIQUEMENT VOTRE PROJET
+    ├── pom.xml
+    ├── src\
+    │   └── main\
+    │       └── java\
+    │           └── com\
+    │               └── sirsim\
+    │                   ├── MainApp.java
+    │                   ├── SIRModel.java
+    │                   ├── SimulationController.java
+    │                   ├── ChartView.java
+    │                   ├── AgentCanvas.java
+    │                   └── ControlPanel.java
+    └── (+ fichiers d'aide dans sir-simulator)
+
+
+═══════════════════════════════════════════════════════════════════════════════
+🚀 UTILISATION
+═══════════════════════════════════════════════════════════════════════════════
+
+Pour nettoyer :
+
+1. Choisissez votre option :
+   • Partiel    → Double-cliquez : CLEANUP.bat
+   • Complet    → Double-cliquez : CLEANUP_COMPLETE.bat
+
+2. Lisez l'écran de confirmation
+
+3. Appuyez sur une touche pour continuer
+
+4. Les fichiers inutiles sont supprimés !
+
+5. Votre projet est propre et organisé ✅
+
+
+═══════════════════════════════════════════════════════════════════════════════
+⚠️ ATTENTION
+═══════════════════════════════════════════════════════════════════════════════
+
+• Les suppressions sont DÉFINITIVES (pas de corbeille)
+• Assurez-vous que sir-simulator\ fonctionne avant de nettoyer
+• Si vous voulez garder la documentation, utilisez CLEANUP.bat
+• CLEANUP_COMPLETE.bat se supprime lui-même après exécution
+
+
+═══════════════════════════════════════════════════════════════════════════════
+💡 CONSEIL
+═══════════════════════════════════════════════════════════════════════════════
+
+Recommandation :
+
+1. D'abord, vérifiez que votre projet fonctionne :
+   → Ouvrez sir-simulator dans IntelliJ
+   → Lancez l'application pour tester
+
+2. Si tout fonctionne, lancez CLEANUP.bat
+   → Garde la documentation au cas où
+
+3. Plus tard, si vous voulez archiver/rendre le projet :
+   → Lancez CLEANUP_COMPLETE.bat
+   → Structure ultra-propre
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Choisissez le script adapté à vos besoins et double-cliquez dessus !
+
+═══════════════════════════════════════════════════════════════════════════════

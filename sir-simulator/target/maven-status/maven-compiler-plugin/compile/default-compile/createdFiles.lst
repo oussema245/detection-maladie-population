@@ -1,0 +1,6 @@
+com\sirsim\AgentCanvas.class
+com\sirsim\SIRModel.class
+com\sirsim\SimulationController.class
+com\sirsim\MainApp.class
+com\sirsim\ChartView.class
+com\sirsim\ControlPanel.class

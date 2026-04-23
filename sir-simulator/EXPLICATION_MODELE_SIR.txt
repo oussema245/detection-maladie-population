@@ -1,0 +1,514 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                ║
+║              📊 EXPLICATION DU MODÈLE SIR - GUIDE COMPLET                      ║
+║                                                                                ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+Ce document explique en détail toutes les statistiques, abréviations et 
+paramètres du simulateur d'épidémie SIR.
+
+═══════════════════════════════════════════════════════════════════════════════
+📖 LES TROIS COMPARTIMENTS (S, I, R)
+═══════════════════════════════════════════════════════════════════════════════
+
+Le modèle SIR divise la population en 3 catégories :
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ S - SUSCEPTIBLES (Bleu)                                                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Définition :                                                               │
+│  • Personnes SAINES qui peuvent attraper la maladie                         │
+│  • Ne sont pas encore infectées                                             │
+│  • Peuvent devenir infectées (S → I)                                        │
+│                                                                             │
+│  Couleur dans le simulateur : 🔵 BLEU                                       │
+│                                                                             │
+│  Exemple :                                                                  │
+│  • Au début : S = 9 990 personnes (sur 10 000)                             │
+│  • Ces 9 990 personnes sont en bonne santé mais vulnérables                │
+│                                                                             │
+│  Ce qui peut arriver :                                                      │
+│  • Contact avec un infecté → devient infecté (S diminue)                   │
+│  • Vaccination → devient immunisé (S diminue, R augmente)                  │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ I - INFECTÉS (Rouge)                                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Définition :                                                               │
+│  • Personnes MALADES qui ont attrapé le virus                               │
+│  • Sont contagieuses et peuvent transmettre la maladie                      │
+│  • Vont guérir avec le temps (I → R)                                        │
+│                                                                             │
+│  Couleur dans le simulateur : 🔴 ROUGE                                      │
+│                                                                             │
+│  Exemple :                                                                  │
+│  • Au début : I = 10 personnes (sur 10 000)                                │
+│  • Ces 10 personnes sont malades et contagieuses                           │
+│                                                                             │
+│  Ce qui peut arriver :                                                      │
+│  • Transmission → infecte des susceptibles (I augmente)                    │
+│  • Guérison → devient rétabli/immunisé (I diminue, R augmente)            │
+│                                                                             │
+│  Point culminant :                                                          │
+│  • Le "pic" de l'épidémie est quand I est au maximum                       │
+│  • C'est le moment où il y a le plus de malades                            │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ R - RÉTABLIS / RECOVERED (Vert)                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Définition :                                                               │
+│  • Personnes GUÉRIES qui ne sont plus malades                               │
+│  • Sont IMMUNISÉES et ne peuvent plus attraper la maladie                   │
+│  • Ne peuvent plus transmettre le virus                                     │
+│                                                                             │
+│  Couleur dans le simulateur : 🟢 VERT                                       │
+│                                                                             │
+│  Exemple :                                                                  │
+│  • Au début : R = 0 personnes                                               │
+│  • À la fin : R ≈ 10 000 (presque toute la population)                     │
+│                                                                             │
+│  Comment y arriver :                                                        │
+│  • Guérison naturelle après infection (I → R)                              │
+│  • Vaccination (S → R directement, sans passer par I)                      │
+│                                                                             │
+│  Note importante :                                                          │
+│  • Dans ce modèle, l'immunité est PERMANENTE                                │
+│  • Une fois dans R, on y reste (pas de réinfection)                        │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+⚙️ LES PARAMÈTRES DE L'ÉPIDÉMIE (β, γ)
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ β (BETA) - TAUX DE TRANSMISSION                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Nom complet : Taux de transmission / Taux de contagion                    │
+│                                                                             │
+│  Signification :                                                            │
+│  • Mesure à quelle vitesse le virus SE PROPAGE                              │
+│  • Probabilité qu'un contact entre S et I entraîne une infection           │
+│  • Plus β est ÉLEVÉ → virus très contagieux                                │
+│  • Plus β est FAIBLE → virus peu contagieux                                │
+│                                                                             │
+│  Valeurs dans le simulateur :                                               │
+│  • Minimum : 0.0 (pas de transmission du tout)                             │
+│  • Maximum : 1.0 (transmission maximale)                                   │
+│  • Par défaut : 0.30 (30% de chance de transmission)                       │
+│                                                                             │
+│  Exemples concrets :                                                        │
+│                                                                             │
+│  β = 0.10 (faible) :                                                        │
+│    → Maladie peu contagieuse (ex: tuberculose)                             │
+│    → Se propage lentement                                                  │
+│    → Courbe I monte doucement                                               │
+│                                                                             │
+│  β = 0.30 (modéré) :                                                        │
+│    → Contagiosité moyenne (ex: grippe)                                     │
+│    → Propagation modérée                                                   │
+│    → Courbe I monte progressivement                                         │
+│                                                                             │
+│  β = 0.70 (élevé) :                                                         │
+│    → Très contagieux (ex: rougeole, COVID variant)                         │
+│    → Se propage très vite                                                  │
+│    → Courbe I monte en flèche                                               │
+│                                                                             │
+│  β = 1.00 (maximum) :                                                       │
+│    → Extrêmement contagieux                                                │
+│    → Presque tous les contacts → infection                                 │
+│    → Épidémie explosive                                                    │
+│                                                                             │
+│  Impact sur le graphique :                                                  │
+│  • β élevé : Pic de la courbe rouge (I) très haut et rapide                │
+│  • β faible : Pic de la courbe rouge (I) bas et lent                       │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ γ (GAMMA) - TAUX DE GUÉRISON                                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Nom complet : Taux de guérison / Taux de récupération                     │
+│                                                                             │
+│  Signification :                                                            │
+│  • Mesure à quelle vitesse les malades GUÉRISSENT                           │
+│  • Proportion d'infectés qui guérissent chaque jour                         │
+│  • Plus γ est ÉLEVÉ → guérison rapide                                      │
+│  • Plus γ est FAIBLE → guérison lente                                      │
+│                                                                             │
+│  Valeurs dans le simulateur :                                               │
+│  • Minimum : 0.0 (pas de guérison - maladie permanente)                    │
+│  • Maximum : 1.0 (guérison instantanée)                                    │
+│  • Par défaut : 0.10 (10% des malades guérissent chaque jour)              │
+│                                                                             │
+│  Exemples concrets :                                                        │
+│                                                                             │
+│  γ = 0.05 (faible) :                                                        │
+│    → Maladie longue durée (20 jours pour guérir)                           │
+│    → Les gens restent infectés longtemps                                   │
+│    → Courbe I reste élevée longtemps                                        │
+│                                                                             │
+│  γ = 0.10 (modéré) :                                                        │
+│    → Durée moyenne (10 jours pour guérir)                                  │
+│    → Guérison normale                                                      │
+│    → Courbe I dure un temps moyen                                           │
+│                                                                             │
+│  γ = 0.33 (élevé) :                                                         │
+│    → Maladie courte durée (3 jours pour guérir)                            │
+│    → Guérison rapide                                                       │
+│    → Courbe I redescend vite                                                │
+│                                                                             │
+│  γ = 1.00 (maximum) :                                                       │
+│    → Guérison instantanée (1 jour)                                         │
+│    → Impossible en réalité                                                 │
+│    → Courbe I ne monte presque pas                                          │
+│                                                                             │
+│  Relation avec la durée de maladie :                                        │
+│  • Durée moyenne = 1 / γ                                                   │
+│  • γ = 0.10 → durée = 1/0.10 = 10 jours                                    │
+│  • γ = 0.20 → durée = 1/0.20 = 5 jours                                     │
+│                                                                             │
+│  Impact sur le graphique :                                                  │
+│  • γ élevé : Courbe rouge (I) redescend vite après le pic                  │
+│  • γ faible : Courbe rouge (I) reste élevée longtemps                      │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+🔢 R₀ (R-ZÉRO) - NOMBRE DE REPRODUCTION DE BASE
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ R₀ - LE NOMBRE LE PLUS IMPORTANT                                           │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Formule : R₀ = β / γ                                                      │
+│                                                                             │
+│  Signification :                                                            │
+│  • Nombre moyen de personnes qu'UN infecté va contaminer                    │
+│  • Détermine si l'épidémie va se propager ou s'arrêter                     │
+│  • C'est l'indicateur CLÉ en épidémiologie                                 │
+│                                                                             │
+│  Exemples de calcul :                                                       │
+│  • β = 0.30, γ = 0.10 → R₀ = 0.30 / 0.10 = 3.00                           │
+│  • β = 0.20, γ = 0.10 → R₀ = 0.20 / 0.10 = 2.00                           │
+│  • β = 0.10, γ = 0.10 → R₀ = 0.10 / 0.10 = 1.00                           │
+│  • β = 0.05, γ = 0.10 → R₀ = 0.05 / 0.10 = 0.50                           │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ INTERPRÉTATION DE R₀                                                       │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  🔴 R₀ > 1 : ÉPIDÉMIE ACTIVE (se propage)                                   │
+│  ──────────────────────────────────────────────────────────────────────────│
+│                                                                             │
+│  Signification :                                                            │
+│  • Chaque malade contamine PLUS d'une personne                              │
+│  • Le nombre d'infectés AUGMENTE                                            │
+│  • L'épidémie SE PROPAGE de manière exponentielle                           │
+│  • Situation dangereuse ⚠️                                                  │
+│                                                                             │
+│  Exemples :                                                                 │
+│  • R₀ = 1.5 : Chaque malade contamine 1.5 personnes → propagation lente    │
+│  • R₀ = 3.0 : Chaque malade contamine 3 personnes → propagation rapide     │
+│  • R₀ = 5.0 : Chaque malade contamine 5 personnes → propagation très rapide│
+│                                                                             │
+│  Que faire ?                                                                │
+│  • ⬇️ Réduire β : Distanciation sociale, masques, confinement               │
+│  • ⬆️ Augmenter γ : Meilleurs traitements médicaux                          │
+│  • 💉 Vacciner pour réduire S (moins de susceptibles)                      │
+│                                                                             │
+│  Couleur dans le simulateur : 🔴 ROUGE "→ épidémie active"                 │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  🟠 R₀ = 1 : ÉPIDÉMIE STABLE (seuil critique)                               │
+│  ──────────────────────────────────────────────────────────────────────────│
+│                                                                             │
+│  Signification :                                                            │
+│  • Chaque malade contamine EXACTEMENT une personne                          │
+│  • Le nombre d'infectés reste CONSTANT                                      │
+│  • L'épidémie ne se propage pas mais ne disparaît pas non plus              │
+│  • Situation d'équilibre instable                                           │
+│                                                                             │
+│  Exemple :                                                                  │
+│  • R₀ = 1.0 : 100 malades → 100 malades → 100 malades...                  │
+│                                                                             │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  🟢 R₀ < 1 : ÉPIDÉMIE MAÎTRISÉE (régression)                                │
+│  ──────────────────────────────────────────────────────────────────────────│
+│                                                                             │
+│  Signification :                                                            │
+│  • Chaque malade contamine MOINS d'une personne                             │
+│  • Le nombre d'infectés DIMINUE                                             │
+│  • L'épidémie RÉGRESSE et va s'arrêter                                      │
+│  • Situation contrôlée ✅                                                   │
+│                                                                             │
+│  Exemples :                                                                 │
+│  • R₀ = 0.8 : Chaque malade contamine 0.8 personne → déclin lent           │
+│  • R₀ = 0.5 : Chaque malade contamine 0.5 personne → déclin rapide         │
+│  • R₀ = 0.1 : Chaque malade contamine 0.1 personne → extinction rapide     │
+│                                                                             │
+│  Résultat :                                                                 │
+│  • L'épidémie va s'arrêter d'elle-même                                      │
+│  • Le nombre de cas diminue jour après jour                                 │
+│  • Retour à la normale                                                      │
+│                                                                             │
+│  Couleur dans le simulateur : 🟢 VERT "→ épidémie maîtrisée"               │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ R₀ DE VRAIES MALADIES (Exemples historiques)                               │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  • Rougeole          : R₀ = 12-18  (extrêmement contagieuse)               │
+│  • Varicelle         : R₀ = 10-12  (très contagieuse)                      │
+│  • Polio             : R₀ = 5-7    (très contagieuse)                      │
+│  • Grippe espagnole  : R₀ = 2-3    (pandémie de 1918)                      │
+│  • COVID-19 (2020)   : R₀ = 2-3    (souche originale)                      │
+│  • COVID-19 (Delta)  : R₀ = 5-8    (variant plus contagieux)               │
+│  • Grippe saisonnière: R₀ = 1-2    (épidémie annuelle)                     │
+│  • SRAS              : R₀ = 2-4    (épidémie 2003)                          │
+│  • Ebola             : R₀ = 1.5-2  (très mortel mais moins contagieux)     │
+│                                                                             │
+│  Note : Les vraies valeurs dépendent du contexte (mesures sanitaires, etc.)│
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+💉 VACCINATION - RÉDUIRE LES SUSCEPTIBLES
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ COMMENT FONCTIONNE LA VACCINATION ?                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Mécanisme :                                                                │
+│  • Prend une partie de la population susceptible (S)                        │
+│  • Les déplace directement vers rétablis (R)                                │
+│  • Sans passer par la case infecté (I)                                      │
+│  • Formule : S → S × (1 - taux_vaccin)                                     │
+│             R → R + S × taux_vaccin                                        │
+│                                                                             │
+│  Exemple concret :                                                          │
+│  • Population : 10 000 personnes                                            │
+│  • S = 9 000 susceptibles                                                  │
+│  • Vaccination de 30% :                                                    │
+│    - Vaccinés = 9 000 × 0.30 = 2 700 personnes                            │
+│    - Nouveau S = 9 000 - 2 700 = 6 300                                     │
+│    - Nouveau R = R + 2 700                                                  │
+│                                                                             │
+│  Impact sur R₀ effectif :                                                   │
+│  • Moins de susceptibles = moins de personnes à contaminer                  │
+│  • R₀ effectif diminue même si β et γ ne changent pas                      │
+│  • Si assez de gens sont vaccinés → R₀ effectif < 1                        │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ IMMUNITÉ DE GROUPE (Herd Immunity)                                         │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Concept :                                                                  │
+│  • Quand suffisamment de gens sont immunisés (R)                            │
+│  • Le virus ne peut plus se propager                                        │
+│  • Même les non-vaccinés sont protégés                                     │
+│                                                                             │
+│  Seuil d'immunité de groupe :                                               │
+│  • Formule : 1 - (1 / R₀)                                                  │
+│  • Pourcentage de la population à immuniser pour stopper l'épidémie         │
+│                                                                             │
+│  Exemples :                                                                 │
+│  • R₀ = 2 → Seuil = 1 - (1/2) = 0.5 = 50% à vacciner                      │
+│  • R₀ = 3 → Seuil = 1 - (1/3) = 0.67 = 67% à vacciner                     │
+│  • R₀ = 5 → Seuil = 1 - (1/5) = 0.8 = 80% à vacciner                      │
+│  • R₀ = 10 → Seuil = 1 - (1/10) = 0.9 = 90% à vacciner                    │
+│                                                                             │
+│  Dans le simulateur :                                                       │
+│  • Avec β=0.30 et γ=0.10 → R₀=3 → besoin de vacciner 67%                  │
+│  • Essayez de vacciner 70% et observez : l'épidémie s'arrête !             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+📈 COMPRENDRE LES GRAPHIQUES
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ COURBE BLEUE (S - Susceptibles)                                            │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Forme typique :                                                            │
+│  • Commence TRÈS HAUT (presque toute la population)                         │
+│  • DESCEND progressivement (les gens se font infecter)                     │
+│  • Finit BAS (peu de susceptibles restants)                                │
+│                                                                             │
+│  Ce que ça signifie :                                                       │
+│  • Chute rapide = virus très contagieux                                    │
+│  • Chute lente = virus peu contagieux                                      │
+│  • Si vaccination → chute soudaine au moment de la vaccination             │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ COURBE ROUGE (I - Infectés)                                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Forme typique :                                                            │
+│  • Commence BAS (peu d'infectés initiaux)                                  │
+│  • MONTE rapidement (phase exponentielle)                                  │
+│  • Atteint un PIC (maximum d'infectés)                                     │
+│  • REDESCEND progressivement (les gens guérissent)                         │
+│  • Finit à ZÉRO (épidémie terminée)                                        │
+│                                                                             │
+│  Le PIC (point le plus important) :                                         │
+│  • C'est le moment où il y a le PLUS de malades                            │
+│  • Détermine la CHARGE sur le système de santé                             │
+│  • But des mesures sanitaires : "Aplatir la courbe" (réduire le pic)       │
+│                                                                             │
+│  Hauteur du pic dépend de :                                                 │
+│  • β élevé → pic HAUT                                                      │
+│  • γ élevé → pic BAS                                                       │
+│  • Vaccination → pic TRÈS BAS ou inexistant                                │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ COURBE VERTE (R - Rétablis)                                                │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  Forme typique :                                                            │
+│  • Commence à ZÉRO (personne n'est guéri au début)                         │
+│  • MONTE lentement au début                                                │
+│  • ACCÉLÈRE quand beaucoup de gens guérissent                              │
+│  • Finit TRÈS HAUT (presque toute la population)                           │
+│                                                                             │
+│  Ce que ça signifie :                                                       │
+│  • R augmente = des gens guérissent OU se font vacciner                    │
+│  • Montée rapide = beaucoup de guérisons                                   │
+│  • Valeur finale = nombre total de personnes immunisées                    │
+│                                                                             │
+│  Relation importante :                                                      │
+│  • S + I + R = N (population totale, toujours constant)                    │
+│  • Si S descend et R monte → I augmente (phase de propagation)             │
+│  • Si I descend et R monte → épidémie se termine                           │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+🎮 EXPÉRIENCES À ESSAYER DANS LE SIMULATEUR
+═══════════════════════════════════════════════════════════════════════════════
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXPÉRIENCE 1 : Maladie très contagieuse                                    │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  • β = 0.80 (très contagieux)                                               │
+│  • γ = 0.10 (guérison normale)                                              │
+│  • R₀ = 0.80 / 0.10 = 8.0                                                  │
+│  • Résultat : Épidémie explosive, pic très haut, propagation rapide         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXPÉRIENCE 2 : Maladie peu contagieuse                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  • β = 0.08 (peu contagieux)                                                │
+│  • γ = 0.10 (guérison normale)                                              │
+│  • R₀ = 0.08 / 0.10 = 0.8                                                  │
+│  • Résultat : Pas d'épidémie, quelques cas puis disparition                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXPÉRIENCE 3 : Guérison très rapide                                        │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  • β = 0.30 (contagiosité normale)                                          │
+│  • γ = 0.50 (guérison rapide - 2 jours)                                    │
+│  • R₀ = 0.30 / 0.50 = 0.6                                                  │
+│  • Résultat : Les gens guérissent trop vite pour propager, épidémie contrôlée│
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXPÉRIENCE 4 : Effet de la vaccination                                     │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  1. Lancez avec β=0.30, γ=0.10 (R₀=3)                                      │
+│  2. Observez le pic de la courbe rouge                                      │
+│  3. Cliquez "Réinitialiser"                                                 │
+│  4. Avant de démarrer, vaccinez 70% de la population                        │
+│  5. Relancez                                                                │
+│  • Résultat : Pic beaucoup plus bas, moins de malades !                     │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ EXPÉRIENCE 5 : Vaccination pendant l'épidémie                              │
+├─────────────────────────────────────────────────────────────────────────────┤
+│  1. Lancez la simulation (β=0.30, γ=0.10)                                  │
+│  2. Attendez que la courbe rouge commence à monter                          │
+│  3. Cliquez sur "Vacciner maintenant" avec 50%                              │
+│  4. Observez : la courbe rouge arrête de monter et redescend !              │
+│  • Résultat : La vaccination peut stopper une épidémie en cours             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+📚 RÉSUMÉ DES ABRÉVIATIONS
+═══════════════════════════════════════════════════════════════════════════════
+
+┌──────────────┬────────────────────────────┬──────────────────────────────────┐
+│ Abréviation  │ Nom complet                │ Signification                    │
+├──────────────┼────────────────────────────┼──────────────────────────────────┤
+│ S            │ Susceptibles               │ Personnes saines vulnérables     │
+│ I            │ Infectés / Infected        │ Personnes malades contagieuses   │
+│ R            │ Rétablis / Recovered       │ Personnes guéries immunisées     │
+│ N            │ Population                 │ Nombre total de personnes        │
+│ β (beta)     │ Taux de transmission       │ Vitesse de propagation           │
+│ γ (gamma)    │ Taux de guérison           │ Vitesse de guérison              │
+│ R₀           │ R-zéro, taux de reprod.    │ Nombre de personnes contaminées  │
+│ dt           │ Delta temps                │ Pas de temps de la simulation    │
+└──────────────┴────────────────────────────┴──────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+🎓 ÉQUATIONS MATHÉMATIQUES (Pour les curieux)
+═══════════════════════════════════════════════════════════════════════════════
+
+Le modèle SIR est basé sur ces équations différentielles :
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                                                                             │
+│  dS/dt = -β × S × I / N                                                    │
+│  • Variation de S (susceptibles)                                            │
+│  • "-" car S diminue (les gens se font infecter)                           │
+│  • Proportionnel à S (plus de susceptibles = plus de contaminations)       │
+│  • Proportionnel à I (plus d'infectés = plus de contaminations)            │
+│                                                                             │
+│  dI/dt = β × S × I / N - γ × I                                             │
+│  • Variation de I (infectés)                                                │
+│  • Premier terme (+) : nouvelles infections                                 │
+│  • Second terme (-) : guérisons                                             │
+│  • I augmente si β×S×I/N > γ×I                                             │
+│                                                                             │
+│  dR/dt = γ × I                                                             │
+│  • Variation de R (rétablis)                                                │
+│  • "+" car R augmente (les gens guérissent)                                │
+│  • Proportionnel à I (plus de malades = plus de guérisons)                 │
+│                                                                             │
+│  Conservation : S + I + R = N (constant)                                   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+═══════════════════════════════════════════════════════════════════════════════
+
+✅ Vous comprenez maintenant tous les paramètres du modèle SIR !
+   Amusez-vous à expérimenter avec le simulateur ! 🦠📊
+
+═══════════════════════════════════════════════════════════════════════════════
